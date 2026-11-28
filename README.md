@@ -24,7 +24,11 @@ cp .env.example .env          # fill in the keys
 7. Message the test number from your phone.
 
 ## 3. Go live (VPS)
-Copy the project to `/opt/whatsapp-ai-agent` with a filled `.env`, point a domain at the server, then run `sudo bash deploy/setup.sh your.domain.com`. Update the Meta webhook URL to `https://your.domain.com/webhook`. Use a **permanent System User token** (Business Settings → System users) instead of the 24-hour token.
+Easiest: run `deploy/install.sh` (one command; works next to an existing nginx/Apache/Caddy website and sets up HTTPS for the bot subdomain):
+```bash
+curl -fsSL https://raw.githubusercontent.com/<user>/whatsapp-ai-agent/main/deploy/install.sh | sudo bash -s bot.yourdomain.com https://github.com/<user>/whatsapp-ai-agent.git
+```
+For a fresh server with no website, `deploy/setup.sh` also works. Update the Meta webhook URL to `https://bot.yourdomain.com/webhook`.
 
 ## Handoff
 When the bot hands off, you get an alert on `OWNER_WHATSAPP_NUMBER` and the bot stops replying to that customer. Send `resume <number>` from your number to give the chat back to the bot.
