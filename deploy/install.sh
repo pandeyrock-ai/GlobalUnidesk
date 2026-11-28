@@ -49,10 +49,21 @@ if [ ! -f "$APP/.env" ]; then
   ORK=$(ask OPENROUTER_KEY "OpenRouter API key (sk-or-...)")
   OWN=$(ask OWNER_NUMBER "Your WhatsApp number for alerts, digits with country code (e.g. 919319013331)")
   VT=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
-  cp "$APP/.env.example" "$APP/.env"
-  sed -i -e "s|^WHATSAPP_TOKEN=.*|WHATSAPP_TOKEN=$WT|" -e "s|^WHATSAPP_PHONE_NUMBER_ID=.*|WHATSAPP_PHONE_NUMBER_ID=$PID|" \
-         -e "s|^WHATSAPP_APP_SECRET=.*|WHATSAPP_APP_SECRET=$SEC|" -e "s|^WHATSAPP_VERIFY_TOKEN=.*|WHATSAPP_VERIFY_TOKEN=$VT|" \
-         -e "s|^OPENROUTER_API_KEY=.*|OPENROUTER_API_KEY=$ORK|" -e "s|^OWNER_WHATSAPP_NUMBER=.*|OWNER_WHATSAPP_NUMBER=$OWN|" "$APP/.env"
+  # Written directly (not from .env.example) so the install works even if hidden files were not uploaded.
+  cat > "$APP/.env" <<ENV
+WHATSAPP_TOKEN=$WT
+WHATSAPP_PHONE_NUMBER_ID=$PID
+WHATSAPP_APP_SECRET=$SEC
+WHATSAPP_VERIFY_TOKEN=$VT
+GRAPH_API_VERSION=v25.0
+OPENROUTER_API_KEY=$ORK
+OPENROUTER_MODEL=anthropic/claude-sonnet-4.5
+CALCOM_API_KEY=
+CALCOM_EVENT_TYPE_ID=
+TIMEZONE=Asia/Kolkata
+OWNER_WHATSAPP_NUMBER=$OWN
+DB_PATH=data/agent.db
+ENV
 else
   say "Keeping existing $APP/.env"
 fi
