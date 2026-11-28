@@ -98,7 +98,7 @@ async def _chat(messages: list[dict]) -> dict:
     async with httpx.AsyncClient(timeout=60) as client:
         r = await client.post(OPENROUTER_URL, headers={
             "Authorization": f"Bearer {config.OPENROUTER_API_KEY}", "X-Title": "WhatsApp AI Agent"},
-            json={"model": config.OPENROUTER_MODEL, "messages": messages, "tools": TOOLS, "temperature": 0.4})
+            json={"model": config.OPENROUTER_MODEL, "messages": messages, "tools": TOOLS, "temperature": 0.4, "max_tokens": 800})
         r.raise_for_status()
     return r.json()["choices"][0]["message"]
 
