@@ -13,7 +13,9 @@ APP=/opt/whatsapp-ai-agent
 PORT=8000
 say() { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
 die() { printf '\n\033[1;31mERROR: %s\033[0m\n' "$*"; exit 1; }
-ask() { local v; read -r -p "$1: " v </dev/tty; printf '%s' "$v"; }
+# Keys can be passed as environment variables (WA_TOKEN, WA_PHONE_ID, WA_APP_SECRET, OPENROUTER_KEY, OWNER_NUMBER)
+# for non-interactive runs; anything missing is asked for in the terminal.
+ask() { local var="$1" v="${!1:-}"; [ -n "$v" ] || read -r -p "$2: " v </dev/tty; printf '%s' "$v"; }
 
 [ "$(id -u)" = 0 ] || die "run as root (prefix with sudo)"
 
@@ -41,11 +43,11 @@ mkdir -p "$APP/data"
 
 if [ ! -f "$APP/.env" ]; then
   say "Enter your keys (paste each one, then press Enter)"
-  WT=$(ask "Meta WhatsApp access token (EAA...)")
-  PID=$(ask "Phone Number ID")
-  SEC=$(ask "Meta App secret (App settings > Basic)")
-  ORK=$(ask "OpenRouter API key (sk-or-...)")
-  OWN=$(ask "Your WhatsApp number for alerts, digits with country code (e.g. 919319013331)")
+  WT=$(ask WA_TOKEN "Meta WhatsApp access token (EAA...)")
+  PID=$(ask WA_PHONE_ID "Phone Number ID")
+  SEC=$(ask WA_APP_SECRET "Meta App secret (App settings > Basic)")
+  ORK=$(ask OPENROUTER_KEY "OpenRouter API key (sk-or-...)")
+  OWN=$(ask OWNER_NUMBER "Your WhatsApp number for alerts, digits with country code (e.g. 919319013331)")
   VT=$(python3 -c 'import secrets; print(secrets.token_urlsafe(24))')
   cp "$APP/.env.example" "$APP/.env"
   sed -i -e "s|^WHATSAPP_TOKEN=.*|WHATSAPP_TOKEN=$WT|" -e "s|^WHATSAPP_PHONE_NUMBER_ID=.*|WHATSAPP_PHONE_NUMBER_ID=$PID|" \
