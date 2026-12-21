@@ -30,6 +30,15 @@ curl -fsSL https://raw.githubusercontent.com/<user>/whatsapp-ai-agent/main/deplo
 ```
 For a fresh server with no website, `deploy/setup.sh` also works. Update the Meta webhook URL to `https://bot.yourdomain.com/webhook`.
 
+## Permanent access token
+The token on WhatsApp → API Setup expires after about 24 hours. For a bot that keeps working, use a System User token, which does not expire:
+1. Open business.facebook.com/settings → Users → **System users** → **Add**. Give it a name and the **Admin** role.
+2. Select the system user → **Assign assets**: your **App** (full control) and your **WhatsApp account** (full control).
+3. Click **Generate new token** → pick your app → expiry **Never** → tick `whatsapp_business_messaging` and `whatsapp_business_management` → Generate, and copy the token.
+4. On the server, put it in `/opt/whatsapp-ai-agent/.env` as `WHATSAPP_TOKEN=EAA...`, then run `sudo systemctl restart whatsapp-agent`.
+
+If the token stops working, the bot logs `Meta rejected WHATSAPP_TOKEN` (see `journalctl -u whatsapp-agent`).
+
 ## Handoff
 When the bot hands off, you get an alert on `OWNER_WHATSAPP_NUMBER` and the bot stops replying to that customer. Send `resume <number>` from your number to give the chat back to the bot.
 

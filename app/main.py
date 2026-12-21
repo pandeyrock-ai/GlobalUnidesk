@@ -10,6 +10,8 @@ logging.basicConfig(level=logging.INFO)
 log = logging.getLogger("wa-agent")
 app = FastAPI(title="WhatsApp AI Agent")
 store.init_db()
+if not config.WHATSAPP_TOKEN:
+    log.warning("WHATSAPP_TOKEN is empty: the bot can receive messages but cannot reply. See README, 'Permanent access token'.")
 
 
 @app.get("/health")
@@ -39,9 +41,8 @@ async def handle(msg: dict) -> None:
         if store.in_handoff(user):
             store.add_message(user, "user", text)  # keep history; a human is handling it
             return
-        if msg.get("name") and not (store.get_lead(user) or {}).get("name"):
-            store.save_lead(user, name=msg["name"])
-        reply = await agent.respond(user, text)
+        # The WhatsApp profile name is often a nickname, so it is passed as a hint, not saved as the lead's name.
+        reply = await agent.respond(user, text, profile_name=msg.get("name"))
         await whatsapp.send_text(user, reply)
     except Exception:
         log.exception("failed to handle message from %s", user)
