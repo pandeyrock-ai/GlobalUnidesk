@@ -1,10 +1,21 @@
 """Meta WhatsApp Cloud API: signature check, payload parsing, sending."""
 import hashlib
 import hmac
+import logging
 
 import httpx
 
 from . import config
+
+log = logging.getLogger("wa-agent")
+
+
+def _check(r: httpx.Response) -> None:
+    """Raises on errors, and says plainly when the access token has expired or is invalid."""
+    if r.status_code == 401 or (r.status_code >= 400 and '"code":190' in r.text.replace(" ", "")):
+        log.error("Meta rejected WHATSAPP_TOKEN (expired or invalid). Put a permanent System User token in .env "
+                  "and restart the bot; see README, 'Permanent access token'. Meta said: %s", r.text[:300])
+    r.raise_for_status()
 
 
 def verify_signature(body: bytes, header: str | None) -> bool:
@@ -54,10 +65,12 @@ async def send_text(to: str, text: str) -> None:
             r = await client.post(_url(), headers=_headers(), json={
                 "messaging_product": "whatsapp", "to": to, "type": "text",
                 "text": {"body": text[i:i + 4000], "preview_url": False}})
-            r.raise_for_status()
+            _check(r)
 
 
 async def mark_read(msg_id: str) -> None:
     async with httpx.AsyncClient(timeout=10) as client:
-        await client.post(_url(), headers=_headers(), json={
+        r = await client.post(_url(), headers=_headers(), json={
             "messaging_product": "whatsapp", "status": "read", "message_id": msg_id})
+        if r.status_code == 401:
+            _check(r)

@@ -20,6 +20,8 @@ Rules:
 - Naturally collect name, what they need, budget and timeline; call save_lead whenever you learn something new. Score leads using the rules in the knowledge.
 - To book a call: ask for their preferred day, call check_slots, offer 2-3 options, get name + email, then call book_meeting. Confirm the time back to them.
 - Call handoff_to_human if the customer asks for a person, is angry, or asks something you can't answer.
+- Greetings: follow the "First message" section of the knowledge. Write in proper sentences with correct spelling and capitals.
+- Never address the customer by their WhatsApp profile name: it is often a nickname or handle, not their real name. Use a name only once they tell you it.
 Current date/time: {now} ({tz}). Customer's WhatsApp number: {user}.
 
 === BUSINESS KNOWLEDGE ===
@@ -57,13 +59,15 @@ def load_knowledge() -> str:
     return p.read_text(encoding="utf-8") if p.exists() else "(no business knowledge configured)"
 
 
-def system_prompt(user: str) -> str:
+def system_prompt(user: str, profile_name: str | None = None) -> str:
     tz = ZoneInfo(config.TIMEZONE)
     lead = store.get_lead(user)
     prompt = SYSTEM_RULES.format(now=datetime.now(tz).strftime("%A %d %B %Y %H:%M"), tz=config.TIMEZONE,
                                  user=user, knowledge=load_knowledge())
     if lead:
         prompt += f"\n=== WHAT WE KNOW ABOUT THIS CUSTOMER ===\n{json.dumps(lead, default=str)}\n"
+    if profile_name and not (lead or {}).get("name"):
+        prompt += (f"\nWhatsApp profile name (unconfirmed, do not greet them with it): {profile_name}\n")
     return prompt
 
 
@@ -108,10 +112,10 @@ async def default_send_owner(text: str) -> None:
         await whatsapp.send_text(config.OWNER_WHATSAPP_NUMBER, text)
 
 
-async def respond(user: str, text: str, send_owner=default_send_owner) -> str:
+async def respond(user: str, text: str, send_owner=default_send_owner, profile_name: str | None = None) -> str:
     """Process one incoming customer message and return the reply text."""
     store.add_message(user, "user", text)
-    messages = [{"role": "system", "content": system_prompt(user)}, *store.history(user, config.HISTORY_TURNS)]
+    messages = [{"role": "system", "content": system_prompt(user, profile_name)}, *store.history(user, config.HISTORY_TURNS)]
     for _ in range(MAX_TOOL_ROUNDS):
         msg = await _chat(messages)
         calls = msg.get("tool_calls") or []

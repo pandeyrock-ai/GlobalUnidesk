@@ -52,7 +52,10 @@ def test_full_flow_with_tools_and_dedup(monkeypatch):
         {"content": "Hi Ravi! Happy to help with a website."},
     ])
 
+    prompts = []
+
     async def fake_chat(messages):
+        prompts.append(messages[0]["content"])
         return next(calls)
 
     async def fake_send(to, text):
@@ -72,7 +75,9 @@ def test_full_flow_with_tools_and_dedup(monkeypatch):
 
     assert sent == [("911234567890", "Hi Ravi! Happy to help with a website.")]
     lead = store.get_lead("911234567890")
-    assert lead["name"] == "Ravi" and lead["interest"] == "website" and lead["score"] == "warm"
+    # The profile name is only a hint in the prompt; it is not saved as the customer's real name.
+    assert lead["name"] is None and lead["interest"] == "website" and lead["score"] == "warm"
+    assert "profile name (unconfirmed" in prompts[0] and "Ravi" in prompts[0]
 
 
 @pytest.mark.anyio
