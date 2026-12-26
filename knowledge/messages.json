@@ -1,0 +1,64 @@
+{
+  "greeting": {
+    "en": "Hello, and welcome to Global Unidesk! 👋 We help students study abroad, and your first counselling session is free.\n\nTo get started, please tell me your name, your last degree with marks or CGPA, and the country you want to study in. You can also just ask your question here.",
+    "hi": "नमस्ते, Global Unidesk में आपका स्वागत है! 👋 हम विदेश में पढ़ाई के लिए छात्रों की मदद करते हैं, और पहली काउंसलिंग मुफ़्त है।\n\nशुरू करने के लिए अपना नाम, पिछली डिग्री के अंक या CGPA, और जिस देश में पढ़ना है वह बताइए। आप अपना सवाल सीधे यहाँ भी पूछ सकते हैं।"
+  },
+  "greeting_closed": {
+    "en": "Our Noida office is closed right now, but I can answer common questions. A counsellor can reply after we open on {next_open}.",
+    "hi": "हमारा नोएडा ऑफ़िस अभी बंद है, लेकिन आम सवालों के जवाब मैं दे सकता हूँ। काउंसलर {next_open} ऑफ़िस खुलने के बाद जवाब दे सकते हैं।"
+  },
+  "handoff_open": {
+    "en": "I have passed this chat to our counselling team. A counsellor will reply to you here. You can also call +91 93108 57276.",
+    "hi": "मैंने यह चैट हमारी काउंसलिंग टीम को दे दी है। काउंसलर आपको यहीं जवाब देंगे। आप +91 93108 57276 पर कॉल भी कर सकते हैं।"
+  },
+  "handoff_closed": {
+    "en": "I have passed this chat to our counselling team. The Noida office is closed now, so a counsellor will reply here after we open on {next_open}. You can leave your question here, or email admin@globalunidesk.com.",
+    "hi": "मैंने यह चैट हमारी काउंसलिंग टीम को दे दी है। नोएडा ऑफ़िस अभी बंद है, इसलिए काउंसलर {next_open} ऑफ़िस खुलने के बाद यहीं जवाब देंगे। आप अपना सवाल यहाँ लिख सकते हैं या admin@globalunidesk.com पर ईमेल कर सकते हैं।"
+  },
+  "away": {
+    "en": "Thank you, we have your message. Our office is open Monday to Saturday, 10 am to 6 pm IST. A counsellor will reply here after we open on {next_open}.",
+    "hi": "धन्यवाद, आपका संदेश मिल गया है। हमारा ऑफ़िस सोमवार से शनिवार, सुबह 10 से शाम 6 बजे तक खुलता है। काउंसलर {next_open} ऑफ़िस खुलने के बाद यहीं जवाब देंगे।"
+  },
+  "error": {
+    "en": "Sorry, I could not answer that just now.",
+    "hi": "माफ़ कीजिए, मैं अभी इसका जवाब नहीं दे पाया।"
+  },
+  "buttons": {
+    "en": {"counselling": "Free counselling", "countries": "Countries we cover", "human": "Talk to a counsellor"},
+    "hi": {"counselling": "मुफ़्त काउंसलिंग", "countries": "कौन से देश", "human": "काउंसलर से बात"}
+  },
+  "quick_replies": {
+    "counselling": {
+      "en": "Your first counselling session is free, with no obligation. It can be by video, by phone or at our Noida office, and parents are welcome.\n\nPlease send your name, last degree with marks or CGPA, target country, and the day and time that suit you (Monday to Saturday, 10 am to 6 pm IST). A counsellor will confirm the time with you.",
+      "hi": "पहली काउंसलिंग मुफ़्त है और इसके बाद कोई बंधन नहीं है। यह वीडियो, फ़ोन या हमारे नोएडा ऑफ़िस में हो सकती है, और माता-पिता भी आ सकते हैं।\n\nकृपया अपना नाम, पिछली डिग्री के अंक या CGPA, देश, और अपनी पसंद का दिन और समय भेजें (सोमवार से शनिवार, सुबह 10 से शाम 6 बजे)। काउंसलर समय पक्का करके बताएँगे।"
+    },
+    "countries": {
+      "en": "We mainly help with the UK, Germany, Canada, the UAE and India. We also cover Ireland, France, the USA, Australia, New Zealand and more of Europe. Which country and course are you thinking about?",
+      "hi": "हम मुख्य रूप से UK, जर्मनी, कनाडा, UAE और भारत के लिए मदद करते हैं। आयरलैंड, फ़्रांस, अमेरिका, ऑस्ट्रेलिया, न्यूज़ीलैंड और यूरोप के कई और देशों में भी मदद करते हैं। आप किस देश और कोर्स के बारे में सोच रहे हैं?"
+    },
+    "address": {
+      "en": "Global Unidesk, Unit 1603, 16th Floor, Astralis Tower, Supertech Supernova, Sector 94, Noida 201301. The nearest metro is Okhla Bird Sanctuary (Magenta Line). Please message or call +91 93108 57276 before you come, so a counsellor is free for you.",
+      "hi": "Global Unidesk, Unit 1603, 16th Floor, Astralis Tower, Supertech Supernova, Sector 94, Noida 201301. सबसे नज़दीकी मेट्रो Okhla Bird Sanctuary (Magenta Line) है। आने से पहले +91 93108 57276 पर मैसेज या कॉल कर दें, ताकि काउंसलर आपके लिए खाली रहें।"
+    },
+    "hours": {
+      "en": "Our Noida office is open Monday to Saturday, 10 am to 6 pm IST. We are closed on Sunday.",
+      "hi": "हमारा नोएडा ऑफ़िस सोमवार से शनिवार, सुबह 10 से शाम 6 बजे तक खुलता है। रविवार को बंद रहता है।"
+    },
+    "documents": {
+      "en": "For a profile check, please keep these ready: 10th and 12th marksheets, degree or latest semester marksheets, English test score if you have one, CV, and work experience letters if any. Please email them to admin@globalunidesk.com with your name and phone number. Do not send Aadhaar, passport or bank details on WhatsApp.",
+      "hi": "प्रोफ़ाइल जाँच के लिए ये तैयार रखें: 10वीं और 12वीं की मार्कशीट, डिग्री या नए सेमेस्टर की मार्कशीट, अंग्रेज़ी टेस्ट का स्कोर (अगर है), CV, और अनुभव पत्र (अगर है)। इन्हें अपने नाम और फ़ोन नंबर के साथ admin@globalunidesk.com पर ईमेल करें। आधार, पासपोर्ट या बैंक की जानकारी WhatsApp पर न भेजें।"
+    },
+    "fees": {
+      "en": "The first counselling session is free. University tuition is paid to the university and visa fees to the visa authority. IELTS, PTE and German classes are charged separately. Our team explains any other charges before you pay anything.",
+      "hi": "पहली काउंसलिंग मुफ़्त है। यूनिवर्सिटी की फ़ीस यूनिवर्सिटी को और वीज़ा फ़ीस वीज़ा विभाग को दी जाती है। IELTS, PTE और जर्मन क्लास की फ़ीस अलग है। बाकी कोई भी शुल्क हमारी टीम भुगतान से पहले बताती है।"
+    },
+    "classes": {
+      "en": "We offer IELTS, PTE and German classes through GUV Academy, in Sector 94, Noida and online. Please tell me which test or level you need, your target score and your exam date, and a counsellor will share current batches and fees.",
+      "hi": "GUV Academy के ज़रिए IELTS, PTE और जर्मन की क्लास सेक्टर 94, नोएडा में और ऑनलाइन होती हैं। कौन सा टेस्ट या लेवल चाहिए, कितना स्कोर चाहिए और परीक्षा कब है, यह बताइए। काउंसलर मौजूदा बैच और फ़ीस बताएँगे।"
+    },
+    "missed": {
+      "en": "Sorry we missed you. What day and time suit you for a call? We are open Monday to Saturday, 10 am to 6 pm IST.",
+      "hi": "माफ़ कीजिए, आपसे बात नहीं हो पाई। कॉल के लिए कौन सा दिन और समय ठीक रहेगा? हम सोमवार से शनिवार, सुबह 10 से शाम 6 बजे तक खुले हैं।"
+    }
+  }
+}

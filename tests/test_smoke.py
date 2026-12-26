@@ -58,7 +58,7 @@ def test_full_flow_with_tools_and_dedup(monkeypatch):
         prompts.append(messages[0]["content"])
         return next(calls)
 
-    async def fake_send(to, text):
+    async def fake_send(to, text, buttons=None):
         sent.append((to, text))
 
     async def noop(*a, **k):

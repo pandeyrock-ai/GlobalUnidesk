@@ -1,6 +1,7 @@
 """Meta WhatsApp Cloud API: signature check, payload parsing, sending."""
 import hashlib
 import hmac
+import json
 import logging
 
 import httpx
@@ -29,25 +30,42 @@ def verify_signature(body: bytes, header: str | None) -> bool:
 
 
 def extract_messages(payload: dict) -> list[dict]:
-    """Returns [{id, from, name, text}] for incoming messages; ignores status updates."""
+    """Returns [{id, from, name, text, button, quoted}] for incoming messages; ignores status updates."""
     out = []
     for entry in payload.get("entry", []):
         for change in entry.get("changes", []):
             value = change.get("value", {})
             names = {c.get("wa_id"): c.get("profile", {}).get("name") for c in value.get("contacts", [])}
             for m in value.get("messages", []):
-                mtype = m.get("type")
+                mtype, button = m.get("type"), None
                 if mtype == "text":
                     text = m["text"]["body"]
                 elif mtype == "button":
                     text = m["button"].get("text", "")
                 elif mtype == "interactive":
                     i = m["interactive"]
-                    text = (i.get("button_reply") or i.get("list_reply") or {}).get("title", "")
+                    choice = i.get("button_reply") or i.get("list_reply") or {}
+                    text, button = choice.get("title", ""), choice.get("id")
                 else:
                     text = f"[customer sent a {mtype} message, which I can't read yet]"
-                out.append({"id": m["id"], "from": m["from"], "name": names.get(m["from"]), "text": text})
+                out.append({"id": m["id"], "from": m["from"], "name": names.get(m["from"]), "text": text,
+                            "button": button, "quoted": m.get("context", {}).get("id")})
     return out
+
+
+def extract_failures(payload: dict) -> list[tuple[str, str]]:
+    """Returns [(message id, error)] for messages that Meta could not deliver."""
+    return [(s["id"], json.dumps(s.get("errors", []))[:300])
+            for entry in payload.get("entry", []) for change in entry.get("changes", [])
+            for s in change.get("value", {}).get("statuses", []) if s.get("status") == "failed"]
+
+
+def extract_echoes(payload: dict) -> list[dict]:
+    """Messages staff typed in the WhatsApp Business app, when the number is used in the app and the API together."""
+    return [{"id": m["id"], "to": m["to"], "text": m.get("text", {}).get("body") or f"[staff sent a {m.get('type')} message]"}
+            for entry in payload.get("entry", []) for change in entry.get("changes", [])
+            if change.get("field") == "smb_message_echoes"
+            for m in change.get("value", {}).get("message_echoes", [])]
 
 
 def _url() -> str:
@@ -58,14 +76,21 @@ def _headers() -> dict:
     return {"Authorization": f"Bearer {config.WHATSAPP_TOKEN}"}
 
 
-async def send_text(to: str, text: str) -> None:
-    # WhatsApp text limit is 4096 chars; split long replies.
+async def send_text(to: str, text: str, buttons: list[tuple[str, str]] | None = None) -> list[str]:
+    """Sends a text, with up to 3 (id, title) buttons, and returns Meta's message ids."""
+    ids = []
+    # WhatsApp text limit is 4096 chars (1024 with buttons); split long replies.
+    parts = [{"type": "text", "text": {"body": text[i:i + 4000], "preview_url": False}} for i in range(0, len(text), 4000)]
+    if buttons:
+        parts = [{"type": "interactive", "interactive": {
+            "type": "button", "body": {"text": text},
+            "action": {"buttons": [{"type": "reply", "reply": {"id": i, "title": t}} for i, t in buttons]}}}]
     async with httpx.AsyncClient(timeout=20) as client:
-        for i in range(0, len(text), 4000):
-            r = await client.post(_url(), headers=_headers(), json={
-                "messaging_product": "whatsapp", "to": to, "type": "text",
-                "text": {"body": text[i:i + 4000], "preview_url": False}})
+        for part in parts:
+            r = await client.post(_url(), headers=_headers(), json={"messaging_product": "whatsapp", "to": to, **part})
             _check(r)
+            ids += [m["id"] for m in r.json().get("messages", [])]
+    return ids
 
 
 async def mark_read(msg_id: str) -> None:

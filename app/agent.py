@@ -6,7 +6,7 @@ from zoneinfo import ZoneInfo
 
 import httpx
 
-from . import calcom, config, store, whatsapp
+from . import calcom, config, handoff, office, store
 
 OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions"
 MAX_TOOL_ROUNDS = 5
@@ -18,11 +18,13 @@ Rules:
 - Only state facts found in the business knowledge. If you don't know, say you'll check with the team and call handoff_to_human.
 - Never invent prices, discounts, or availability.
 - Naturally collect name, what they need, budget and timeline; call save_lead whenever you learn something new. Score leads using the rules in the knowledge.
-- To book a call: ask for their preferred day, call check_slots, offer 2-3 options, get name + email, then call book_meeting. Confirm the time back to them.
+- To book a call: {booking}
 - Call handoff_to_human if the customer asks for a person, is angry, or asks something you can't answer.
+- Never state or estimate a visa success rate, number of visas, or number of students placed. If asked, say a counsellor can discuss it.
+- Never say a counsellor will reply within a set number of minutes or hours. When the office is closed, say they will reply after it opens.
 - Greetings: follow the "First message" section of the knowledge. Write in proper sentences with correct spelling and capitals.
 - Never address the customer by their WhatsApp profile name: it is often a nickname or handle, not their real name. Use a name only once they tell you it.
-Current date/time: {now} ({tz}). Customer's WhatsApp number: {user}.
+Current date/time: {now} ({tz}). The Noida office is {office} now. Customer's WhatsApp number: {user}.
 
 === BUSINESS KNOWLEDGE ===
 {knowledge}
@@ -59,10 +61,22 @@ def load_knowledge() -> str:
     return p.read_text(encoding="utf-8") if p.exists() else "(no business knowledge configured)"
 
 
+def booking_rule() -> str:
+    if config.BOOKING_URL:
+        return f"share this link so they can pick a free time themselves: {config.BOOKING_URL}"
+    if calcom.enabled():
+        return ("ask for their preferred day, call check_slots, offer 2-3 options, get name + email, then call book_meeting. "
+                "Confirm the time back to them.")
+    return ("ask for their name and the day and time they prefer (Monday to Saturday, 10 am to 6 pm IST), call save_lead, then call "
+            "handoff_to_human. Say a counsellor will confirm the time. Never say the call is booked.")
+
+
 def system_prompt(user: str, profile_name: str | None = None) -> str:
     tz = ZoneInfo(config.TIMEZONE)
     lead = store.get_lead(user)
     prompt = SYSTEM_RULES.format(now=datetime.now(tz).strftime("%A %d %B %Y %H:%M"), tz=config.TIMEZONE,
+                                 booking=booking_rule(),
+                                 office="open" if office.is_open() else f"closed (opens {office.next_open()})",
                                  user=user, knowledge=load_knowledge())
     if lead:
         prompt += f"\n=== WHAT WE KNOW ABOUT THIS CUSTOMER ===\n{json.dumps(lead, default=str)}\n"
@@ -86,13 +100,8 @@ async def run_tool(user: str, name: str, args: dict, send_owner=None) -> dict:
             store.save_lead(user, name=args["name"], email=args["email"], notes=f"Booked {args['start']}")
             return {"ok": True, "booking": booking}
         if name == "handoff_to_human":
-            store.set_handoff(user, args.get("reason", ""))
-            lead = store.get_lead(user) or {}
-            msg = (f"🔔 Handoff needed\nCustomer: +{user} ({lead.get('name') or 'unknown'})\n"
-                   f"Reason: {args.get('reason')}\nReply to them directly. Send 'resume {user}' here to give the chat back to the bot.")
-            if send_owner:
-                await send_owner(msg)
-            return {"ok": True, "note": "Owner notified. Tell the customer a team member will reply shortly."}
+            await handoff.start(user, args.get("reason") or "asked for a person", send_owner)
+            return {"ok": True, "note": "Chat passed to the team. Tell the customer, in their language: " + handoff.customer_text("en")}
         return {"ok": False, "error": f"unknown tool {name}"}
     except Exception as e:  # surface errors to the model so it can recover gracefully
         return {"ok": False, "error": str(e)}
@@ -107,12 +116,7 @@ async def _chat(messages: list[dict]) -> dict:
     return r.json()["choices"][0]["message"]
 
 
-async def default_send_owner(text: str) -> None:
-    if config.OWNER_WHATSAPP_NUMBER:
-        await whatsapp.send_text(config.OWNER_WHATSAPP_NUMBER, text)
-
-
-async def respond(user: str, text: str, send_owner=default_send_owner, profile_name: str | None = None) -> str:
+async def respond(user: str, text: str, send_owner=None, profile_name: str | None = None) -> str:
     """Process one incoming customer message and return the reply text."""
     store.add_message(user, "user", text)
     messages = [{"role": "system", "content": system_prompt(user, profile_name)}, *store.history(user, config.HISTORY_TURNS)]
@@ -131,6 +135,8 @@ async def respond(user: str, text: str, send_owner=default_send_owner, profile_n
                 args = {}
             result = await run_tool(user, call["function"]["name"], args, send_owner)
             messages.append({"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, default=str)})
-    reply = "Let me get a team member to help you with this."
+    if not store.in_handoff(user):
+        await handoff.start(user, "the bot could not finish its answer", send_owner)
+    reply = handoff.customer_text("en")
     store.add_message(user, "assistant", reply)
     return reply

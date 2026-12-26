@@ -39,9 +39,21 @@ The token on WhatsApp → API Setup expires after about 24 hours. For a bot that
 
 If the token stops working, the bot logs `Meta rejected WHATSAPP_TOKEN` (see `journalctl -u whatsapp-agent`).
 
+## Fixed replies
+`knowledge/messages.json` holds the greeting, away message, handoff messages and quick replies in English and Hindi. Changes apply on the next message. A plain "hi" gets the greeting with three buttons and does not use the AI. Button titles can have at most 20 characters.
+
 ## Handoff
-When the bot hands off, you get an alert on `OWNER_WHATSAPP_NUMBER` and the bot stops replying to that customer. Send `resume <number>` from your number to give the chat back to the bot.
+A chat goes to a person when the customer asks for one, taps "Talk to a counsellor", the AI decides it can't answer, or the AI fails. The bot then stops answering that customer and passes their messages to `OWNER_WHATSAPP_NUMBER`. From that number:
+- swipe-reply to an alert: your text goes to the customer from the business number
+- swipe-reply `/address`, `/hours`, `/fees` and so on: sends a saved reply (`quick` lists them)
+- swipe-reply `done`, or send `resume <number>`: the bot takes the chat back (this also happens after 24 quiet hours once you have replied)
+- `reply <number> <text>`, `list` (open chats and messages used this month), `help`
+
+**Send any message to the bot each morning.** WhatsApp only delivers normal messages to a number that wrote in the last 24 hours, so without it alerts fail. Failed alerts are kept and sent when you next write. To get them by email as well, set `RESEND_API_KEY`, `ALERT_EMAIL_TO` and `ALERT_EMAIL_FROM`.
+
+The same 24-hour rule applies to customers: after that, call them. The bot never sends templates. Meta gives 1,000 free replies per number a month, then charges per message; the bot warns you at 800.
 
 ## Files
 - `knowledge/business.md`: everything the bot knows. Edit it, and changes apply on the next message.
+- `knowledge/messages.json`: fixed replies · `app/replies.py` · `app/handoff.py` · `app/office.py` (office hours)
 - `app/agent.py`: prompt rules and tools · `app/main.py`: webhook · `app/whatsapp.py` · `app/calcom.py` · `app/store.py` (SQLite in `data/`)
