@@ -30,6 +30,13 @@ curl -fsSL https://raw.githubusercontent.com/<user>/whatsapp-ai-agent/main/deplo
 ```
 For a fresh server with no website, `deploy/setup.sh` also works. Update the Meta webhook URL to `https://bot.yourdomain.com/webhook`.
 
+### Update a running bot
+On the server, as root (backs up first, and puts the old version back if the new one does not start):
+```bash
+cd /opt/whatsapp-ai-agent && git -c safe.directory='*' fetch origin <branch> && git -c safe.directory='*' show FETCH_HEAD:deploy/update.sh > /root/update-bot.sh
+bash /root/update-bot.sh <branch>
+```
+
 ## Permanent access token
 The token on WhatsApp → API Setup expires after about 24 hours. For a bot that keeps working, use a System User token, which does not expire:
 1. Open business.facebook.com/settings → Users → **System users** → **Add**. Give it a name and the **Admin** role.

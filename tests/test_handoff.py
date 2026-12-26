@@ -258,3 +258,12 @@ def test_works_on_the_database_of_the_running_bot(world):
 
 def test_prompt_never_offers_a_booking_that_does_not_exist():
     assert "Never say the call is booked" in agent.system_prompt(USER) and "success rate" in agent.system_prompt(USER)
+
+
+def test_owner_can_rehearse_a_handoff_from_one_phone(world):
+    say(OWNER, "talk to a counsellor")
+    alert_id = [i for _, b, i in world.sent if "Handoff needed" in str(b)][0]
+    say(OWNER, "Reply from staff", quoted=alert_id)
+    assert world.texts(OWNER)[-1] == "Reply from staff"
+    say(OWNER, "done", quoted=alert_id)
+    assert not store.in_handoff(OWNER)
